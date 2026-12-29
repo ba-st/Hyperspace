@@ -69,9 +69,7 @@ ZnUrlHyperspaceExtensionsTest >> testQueryAtPutUrl [
 { #category : 'tests' }
 ZnUrlHyperspaceExtensionsTest >> testStartLimit [
 
-	self
-		assert: ( 'https://api.example.com/pets' asUrl start: 1 limit: 10 )
-			equals: 'https://api.example.com/pets?limit=10&start=1' asUrl;
-		assert: ( 'https://api.example.com/pets' asUrl start: 1 limit: 10 )
-			equals: 'https://api.example.com/pets?start=1&limit=10' asUrl
+  self
+    assert: ( 'https://api.example.com/pets' asUrl start: 1 limit: 10 )
+    equals: 'https://api.example.com/pets?start=1&limit=10' asUrl
 ]

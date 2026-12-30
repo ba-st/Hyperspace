@@ -19,9 +19,29 @@ ZnClient >> query [
 
 { #category : '*Hyperspace-Extensions' }
 ZnClient >> resetRequest [
+  "Forget the last request and its response, so I can be reused for an unrelated request keeping my connection open.
+  Starting with an empty request is not enough, because I use the last request and response to decide if the
+  connection can be reused:
+  - The new request keeps the scheme, host and port of the last URL. #url: compares them with the ones of the next
+    URL, and closes the connection if they changed. Without them the next request would be sent to the last server,
+    whatever its URL is. The rest of the URL is not needed, and can include sensitive data.
+  - The response can't be nil, because #canReuseConnection asks it if its body was completely read. An empty one
+    answers that it was, and doesn't expose the contents of the last response.
+  - That's not always true when streaming, and the rest of the body would be taken for the next response. So in that
+    case close the connection."
 
-	request := ZnRequest empty.
-	response := nil
+  | lastUrl |
+  self streaming ifTrue: [ self close ].
+  lastUrl := request url.
+  request := ZnRequest empty.
+  lastUrl ifNotNil: [
+      request url: ( ZnUrl new
+            scheme: lastUrl scheme;
+            host: lastUrl host;
+            port: lastUrl port;
+            yourself )
+    ].
+  response := ZnResponse new
 ]
 
 { #category : '*Hyperspace-Extensions' }

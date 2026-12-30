@@ -39,14 +39,68 @@ ZnClientHyperspaceExtensionsTest >> testQuery [
 { #category : 'tests' }
 ZnClientHyperspaceExtensionsTest >> testResetRequest [
 
-	| client |
+  | client |
+  client := ZnClient new.
+  client
+    method: #POST;
+    url: 'http://joe:secret@example.com:8080/pets?limit=10';
+    entity: ( ZnEntity text: 'contents' );
+    headerAt: 'X-Test' put: 'value'.
 
-	client := ZnClient new.
-	client url: 'http://example.com'.
-	self assertUrl: client request url equals: 'http://example.com'.
+  client resetRequest.
 
-	client resetRequest.
-	self assert: client request url isNil
+  self
+    assertUrl: client request url equals: 'http://example.com:8080';
+    deny: client request hasEntity;
+    deny: ( client request headers includesKey: 'X-Test' );
+    deny: ( client request headers includesKey: 'Authorization' );
+    assert: client contents isNil
+]
+
+{ #category : 'tests' }
+ZnClientHyperspaceExtensionsTest >> testResetRequestAllowsReusingTheClient [
+
+  self withServerAnswering: 'first server' do: [ :location |
+      | client |
+      client := ZnClient new.
+      2 timesRepeat: [
+          client
+            resetRequest;
+            url: location;
+            get.
+          self assert: client contents equals: 'first server'
+        ].
+      client close
+    ]
+]
+
+{ #category : 'tests' }
+ZnClientHyperspaceExtensionsTest >> testResetRequestBeforeSettingAnUrl [
+
+  | client |
+  client := ZnClient new.
+  client resetRequest.
+  self assert: client request url isNil
+]
+
+{ #category : 'tests' }
+ZnClientHyperspaceExtensionsTest >> testResetRequestDoesNotReuseTheConnectionToAnotherServer [
+
+  self withServerAnswering: 'first server' do: [ :firstLocation |
+      self withServerAnswering: 'second server' do: [ :secondLocation |
+          | client |
+          client := ZnClient new.
+          { firstLocation -> 'first server' . secondLocation -> 'second server' } do: [ :association |
+              client
+                resetRequest;
+                resetRequest;
+                url: association key;
+                get.
+              self assert: client contents equals: association value
+            ].
+          client close
+        ]
+    ]
 ]
 
 { #category : 'tests' }
@@ -99,4 +153,15 @@ ZnClientHyperspaceExtensionsTest >> testSetLogLevelAtLeastTo [
 
 	client setLogLevelAtLeastTo: 1.
 	self assert: client logLevel equals: 2
+]
+
+{ #category : 'private' }
+ZnClientHyperspaceExtensionsTest >> withServerAnswering: contents do: aBlock [
+
+  | server port |
+  port := self freeListeningTCPPort.
+  server := ZnServer on: port.
+  server onRequestRespond: [ :request | ZnResponse ok: ( ZnEntity text: contents ) ].
+  server start.
+  [ aBlock value: ( 'http://localhost:<1p>/' expandMacrosWith: port ) ] ensure: [ server stop ]
 ]

@@ -37,7 +37,7 @@ BaselineOfHyperspace >> projectClass [
 BaselineOfHyperspace >> setUpDependencies: spec [
 
   spec
-    baseline: 'Buoy' with: [ spec repository: 'github://ba-st/Buoy:v8' ];
+    baseline: 'Buoy' with: [ spec repository: 'github://ba-st/Buoy:v9' ];
     project: 'Buoy-Deployment' copyFrom: 'Buoy' with: [ spec loads: 'Deployment' ];
     project: 'Buoy-SUnit' copyFrom: 'Buoy' with: [ spec loads: 'Dependent-SUnit-Extensions' ];
     project: 'Buoy-Tools' copyFrom: 'Buoy' with: [ spec loads: 'Tools' ].
@@ -46,7 +46,7 @@ BaselineOfHyperspace >> setUpDependencies: spec [
     project: 'Zinc-Core' copyFrom: 'ZincHTTPComponents' with: [ spec loads: 'Core' ].
 
   spec
-    baseline: 'Bell' with: [ spec repository: 'github://ba-st/Bell:v4' ];
+    baseline: 'Bell' with: [ spec repository: 'github://ba-st/Bell:v5' ];
     project: 'Bell-Deployment' copyFrom: 'Bell' with: [ spec loads: 'Deployment' ];
     project: 'Bell-SUnit' copyFrom: 'Bell' with: [ spec loads: 'Dependent-SUnit-Extensions' ]
 ]
